@@ -23,8 +23,13 @@ args.dataset_name = "GSM8K"
 
 # ====== MODEL CONFIGURATION ======
 args.model_ckpt = "mistralai/Mistral-7B-Instruct-v0.2"  # Mistral model
+<<<<<<< HEAD
 args.hf_token = os.getenv("HUGGINGFACE_HUB_TOKEN", None)
 args.note = "rStar_GSM8K_Mistral7B_with_rephrasing_1000"
+=======
+args.hf_token = "hf_token"
+args.note = "rStar_GSM8K_Mistral7B_with_rephrasing_100_300"
+>>>>>>> 5ec6dcf16391dc1de38c34622f1d4f5ee0358c47
 args.test_json_filename = "test_all"
 
 # ====== REASONING PATH CONFIGURATION ======

@@ -20,16 +20,19 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
             elif "medium" in model_ckpt.lower():
                 max_model_len = 2048
             else:
-                max_model_len = 4096  # Increased for complex reasoning tasks
+                max_model_len = 4096  # Default fallback for models without specified length
         else:
             max_model_len = min(model_config, 4096)  # Cap at 4096 for safety
     
     # Use provided gpu_memory_utilization if specified, otherwise use default
     if gpu_memory_utilization is None:
-        gpu_memory_utilization = 0.8  # Increased from 0.85 for better memory usage
+        gpu_memory_utilization = 0.75  # Safer default for stability (reduced from 0.8)
     
     print(f"  🔧 Using max_model_len={max_model_len} for {model_ckpt}")
+    print(f"  🔧 Using gpu_memory_utilization={gpu_memory_utilization}")
+    print(f"  🔧 Using max_num_seqs={max_num_seqs}")
 
+<<<<<<< HEAD
     if half_precision:
         llm = LLM(
             model=model_ckpt,
@@ -53,6 +56,36 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
             max_model_len=max_model_len,  # Dynamic based on model
             gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
         )
+=======
+    try:
+        if half_precision:
+            llm = LLM(
+                model=model_ckpt,
+                dtype="half",
+                tensor_parallel_size=tensor_parallel_size,
+                seed=seed,
+                trust_remote_code=True,
+                max_num_seqs=max_num_seqs,
+                swap_space=16,
+                max_model_len=max_model_len,  # Dynamic based on model
+                gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
+            )
+        else:
+            llm = LLM(
+                model=model_ckpt,
+                tensor_parallel_size=tensor_parallel_size,
+                seed=seed,
+                trust_remote_code=True,
+                max_num_seqs=max_num_seqs,
+                swap_space=16,
+                max_model_len=max_model_len,  # Dynamic based on model
+                gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
+            )
+    except Exception as e:
+        print(f"❌ Error initializing vLLM model: {e}")
+        print("💡 Try reducing gpu_memory_utilization, max_model_len, or max_num_seqs")
+        raise e
+>>>>>>> 5ec6dcf16391dc1de38c34622f1d4f5ee0358c47
 
     return tokenizer, llm
 

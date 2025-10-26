@@ -89,14 +89,14 @@ class MCTS_Searcher:
 
     def do_rollout(self, root_node: MCTS_Node, rollout_id: int):
         "Make the tree one layer better. (Train for one iteration.)"
-        verbose_print("==> Selecting a node...", self.verbose)
+        #verbose_print("==> Selecting a node...", self.verbose)
         path_1 = self._select(root_node, rollout_id)
         leaf = path_1[-1]
-        verbose_print(f"==> Expanding node {leaf.id}...", self.verbose)
+        #verbose_print(f"==> Expanding node {leaf.id}...", self.verbose)
         self._expand(leaf, rollout_id)
-        verbose_print(f"==> Simulating node {leaf.id}...", self.verbose)
+        #verbose_print(f"==> Simulating node {leaf.id}...", self.verbose)
         path_2 = self._simulate(leaf, rollout_id)
-        verbose_print(f"==> Backpropagating...", self.verbose)
+        #verbose_print(f"==> Backpropagating...", self.verbose)
         self._backpropagate(path_1 + path_2)
         try:
             return path_2[-1]

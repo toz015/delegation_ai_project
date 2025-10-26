@@ -88,6 +88,11 @@ args.tensor_parallel_size = 1
 args.half_precision = True
 args.verbose = True
 
+# ====== vLLM specific parameters ======
+args.max_num_seqs = 256
+args.max_model_len = None  # Will be auto-determined by vLLM_API
+args.gpu_memory_utilization = None  # Will use default 0.9
+
 # Flags
 args.modify_prompts_for_rephrasing = False
 args.enable_potential_score = False

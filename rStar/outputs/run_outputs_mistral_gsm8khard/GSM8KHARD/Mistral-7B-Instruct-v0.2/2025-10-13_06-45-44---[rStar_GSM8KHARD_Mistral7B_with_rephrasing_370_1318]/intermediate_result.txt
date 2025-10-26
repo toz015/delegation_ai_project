@@ -1,0 +1,2 @@
+Total calls: 9963, Avg calls: 76.05
+Total tokens: 8797196, Avg tokens: 67154.17

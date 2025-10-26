@@ -1025,7 +1025,7 @@ def search_for_answers(args, user_question: str, question_id: int, gt_answer: st
     model_all_solutions = []
     model_rollout_nodes = []
     for i in (pbar := trange(args.num_rollouts, disable=True, position=0)):
-        print(f"\nStart on # {i} solution trace")
+        # print(f"\nStart on # {i} solution trace")
         rollout_node = mcts_searcher.do_rollout(root_node, i)
         model_rollout_nodes.append(rollout_node)
 
