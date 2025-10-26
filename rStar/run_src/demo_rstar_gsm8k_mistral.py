@@ -23,8 +23,8 @@ args.dataset_name = "GSM8K"
 
 # ====== MODEL CONFIGURATION ======
 args.model_ckpt = "mistralai/Mistral-7B-Instruct-v0.2"  # Mistral model
-args.YOUR_HUGGINGFACE_TOKEN_HERE = "YOUR_HUGGINGFACE_TOKEN_HERE"
-args.note = "rStar_GSM8K_Mistral7B_with_rephrasing_100_300"
+args.hf_token = os.getenv("HUGGINGFACE_HUB_TOKEN", None)
+args.note = "rStar_GSM8K_Mistral7B_with_rephrasing_1000"
 args.test_json_filename = "test_all"
 
 # ====== REASONING PATH CONFIGURATION ======
@@ -63,8 +63,8 @@ args.answer_sheets_dir = "outputs/answer_sheets_mistral"
 args.run_outputs_dir = "outputs/run_outputs_mistral"
 args.run_outputs_root = args.run_outputs_dir
 args.eval_outputs_root = args.run_outputs_dir
-args.start_idx = 100  # Start from question 100
-args.end_idx = 300  # Process questions 100-299 (200 questions total)
+args.start_idx = 1000  # Start from question 100
+args.end_idx = 1318  # Process questions 100-299 (200 questions total)
 
 # ====== Prompt templates ======
 args.decompose_template_path = os.path.join(args.prompts_root, "GSM8K", "decompose", "decompose_template.json")

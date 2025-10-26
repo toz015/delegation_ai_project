@@ -204,12 +204,14 @@ class DelegationAlgorithm:
                         self.max_num_seqs = 32
                         self.discriminate_results_dir = "./temp_discriminator_results"
                         self.api = "vllm"  # Switch to vLLM API for better performance
-                        self.model_ckpt = "Qwen/Qwen2-7B-Instruct"  # Use Qwen model for discriminator
-                        self.hf_token ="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"  # Add HF token (None for public models)
+                        self.model_ckpt = "qwen/Qwen2-7B-Instruct"
+                        #"qwen/Qwen2-7B-Instruct"# Use Qwen model for discrimina
+                        # "meta-llama/Llama-2-7b-hf" tor
+                        self.hf_token = os.getenv("HUGGINGFACE_HUB_TOKEN", None)
                         self.seed = 42  # Add seed for reproducibility
                         # Add memory optimization parameters
-                        self.max_model_len = 2048  # Reduced from 4096 to fix KV cache memory
-                        self.gpu_memory_utilization = 0.9  # Use 90% of GPU memory
+                        self.max_model_len = 4096  # Reduced from 4096 to fix KV cache memory
+                        self.gpu_memory_utilization = 0.8  # Use 90% of GPU memory
                         self.device = "cuda"  # Specify CUDA device
                         self.tensor_parallel_size = 1  # Single GPU
                         
@@ -1368,7 +1370,7 @@ def main():
     
     # Load generator data
     try:
-        data = delegation.load_generator_data('./llm_answers_discriminator_MATH_0_298_Zephyr_7B_Beta_Mistral_7B_Instruct_v0.2_Qwen2_7B_Instruct_test.json')
+        data = delegation.load_generator_data('./llm_answers_discriminator_MATH_0_499_Phi3_mini_4k_instruct_Zephyr_7B_Beta_Mistral_7B_Instruct_v0.2_test.json')
 
         print(f"✅ Loaded data for {len(data['results'])} generators")
       #  print(f"Generators: {', '.join(data['results'].keys())}")
@@ -1377,7 +1379,7 @@ def main():
         first_gen = list(data['results'].keys())[0]
         
     except FileNotFoundError:
-        print("❌ Error: ./llm_answers_discriminator_MATH_0_298_Falcon_7B_Zephyr_7B_Beta_Mistral_7B_Instruct_v0.2.json not found!")
+        print("❌ Error: ./llm_answers_discriminator_MATH_0_499_Phi3_mini_4k_instruct_Zephyr_7B_Beta_Mistral_7B_Instruct_v0.2.json not found!")
         print("Please run the extraction script first.")
         return
     except Exception as e:

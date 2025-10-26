@@ -291,13 +291,12 @@ def main():
     
     # Define all available LLM generators and their output directories
     all_llm_generators = {
-        "Falcon-7B": "/home/wanghd/restore/delegation_ai_project/rStar/outputs/organized/MATH/Falcon-7B",
+        "Phi3-mini-4k-instruct": "/home/wanghd/restore/delegation_ai_project/rStar/outputs/organized/MATH/Phi-3-mini-4k-instruct",
         "Zephyr-7B-Beta": "/home/wanghd/restore/delegation_ai_project/rStar/outputs/organized/MATH/Zephyr-7B-Beta",
-        "Mistral-7B-Instruct-v0.2": "/home/wanghd/restore/delegation_ai_project/rStar/outputs/organized/MATH/Mistral-7B-Instruct-v0.2",
-        "Qwen2-7B-Instruct": "/home/wanghd/restore/delegation_ai_project/rStar/outputs/organized/MATH/Qwen2-7B-Instruct"
+        "Mistral-7B-Instruct-v0.2": "/home/wanghd/restore/delegation_ai_project/rStar/outputs/organized/MATH/Mistral-7B-Instruct-v0.2"
     }
     
-    question_range = (0, 299)
+    question_range = (0, 500)
     
     # Generate all possible combinations of 3 models from 5 available models
     available_models = list(all_llm_generators.keys())

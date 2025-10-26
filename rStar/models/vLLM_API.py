@@ -38,7 +38,7 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
             seed=seed,
             trust_remote_code=True,
             max_num_seqs=max_num_seqs,
-            swap_space=16,
+            swap_space=8,
             max_model_len=max_model_len,  # Dynamic based on model
             gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
         )
@@ -49,7 +49,7 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
             seed=seed,
             trust_remote_code=True,
             max_num_seqs=max_num_seqs,
-            swap_space=16,
+            swap_space=8,
             max_model_len=max_model_len,  # Dynamic based on model
             gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
         )
