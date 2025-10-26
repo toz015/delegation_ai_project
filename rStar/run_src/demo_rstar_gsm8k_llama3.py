@@ -28,7 +28,7 @@ args.model_ckpt = "meta-llama/Llama-3.1-8B-Instruct"  # Change this to your desi
 # args.model_ckpt = "mistralai/Mistral-7B-Instruct-v0.2"
 # args.model_ckpt = "meta-llama/Llama-2-7b-chat-hf"
 
-args.YOUR_HUGGINGFACE_TOKEN_HERE = "token" # "YOUR_HUGGINGFACE_TOKEN_HERE"
+args.hf_token = "token" # "hf_token"
 args.note = "rStar_GSM8K_Llama-3.1-8B-Instruct"
 args.test_json_filename = "test_all"
 
@@ -87,6 +87,11 @@ args.model_parallel = False
 args.tensor_parallel_size = 1
 args.half_precision = True
 args.verbose = True
+
+# ====== vLLM specific parameters ======
+args.max_num_seqs = 256
+args.max_model_len = None  # Will be auto-determined by vLLM_API
+args.gpu_memory_utilization = None  # Will use default 0.9
 
 # Flags
 args.modify_prompts_for_rephrasing = False
