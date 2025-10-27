@@ -1,6 +1,12 @@
 # Licensed under the MIT license.
 
+import os
+# Disable v1 engine - use stable v0 engine
+os.environ['VLLM_USE_V1'] = '0'
+
 from vllm import LLM, SamplingParams
+print("vLLM import OK")
+
 from transformers import AutoTokenizer
 import numpy as np
 import math
@@ -26,13 +32,12 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
     
     # Use provided gpu_memory_utilization if specified, otherwise use default
     if gpu_memory_utilization is None:
-        gpu_memory_utilization = 0.75  # Safer default for stability (reduced from 0.8)
+        gpu_memory_utilization = 0.65  # Safer default for stability (reduced from 0.8)
     
     print(f"  🔧 Using max_model_len={max_model_len} for {model_ckpt}")
     print(f"  🔧 Using gpu_memory_utilization={gpu_memory_utilization}")
     print(f"  🔧 Using max_num_seqs={max_num_seqs}")
 
-<<<<<<< HEAD
     if half_precision:
         llm = LLM(
             model=model_ckpt,
@@ -41,7 +46,7 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
             seed=seed,
             trust_remote_code=True,
             max_num_seqs=max_num_seqs,
-            swap_space=8,
+            swap_space=2,  # Reduced to 2GB for 15.62GB RAM system
             max_model_len=max_model_len,  # Dynamic based on model
             gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
         )
@@ -52,40 +57,11 @@ def load_vLLM_model(model_ckpt, hf_token, seed, tensor_parallel_size=1, half_pre
             seed=seed,
             trust_remote_code=True,
             max_num_seqs=max_num_seqs,
-            swap_space=8,
+            swap_space=2,  # Reduced to 2GB for 15.62GB RAM system
             max_model_len=max_model_len,  # Dynamic based on model
             gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
         )
-=======
-    try:
-        if half_precision:
-            llm = LLM(
-                model=model_ckpt,
-                dtype="half",
-                tensor_parallel_size=tensor_parallel_size,
-                seed=seed,
-                trust_remote_code=True,
-                max_num_seqs=max_num_seqs,
-                swap_space=16,
-                max_model_len=max_model_len,  # Dynamic based on model
-                gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
-            )
-        else:
-            llm = LLM(
-                model=model_ckpt,
-                tensor_parallel_size=tensor_parallel_size,
-                seed=seed,
-                trust_remote_code=True,
-                max_num_seqs=max_num_seqs,
-                swap_space=16,
-                max_model_len=max_model_len,  # Dynamic based on model
-                gpu_memory_utilization=gpu_memory_utilization,  # Use provided or default value
-            )
-    except Exception as e:
-        print(f"❌ Error initializing vLLM model: {e}")
-        print("💡 Try reducing gpu_memory_utilization, max_model_len, or max_num_seqs")
-        raise e
->>>>>>> 5ec6dcf16391dc1de38c34622f1d4f5ee0358c47
+
 
     return tokenizer, llm
 

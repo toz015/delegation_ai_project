@@ -222,12 +222,12 @@ def main():
     
     # Define the LLM generators and their output directories
     llm_generators = {
-        "Phi3_mini_no_rephrasing": "outputs/run_outputs/GSM8K/Phi-3-mini-4k-instruct/2025-08-07_18-38-24---[rStar_GSM8K_Phi-3_mini_no_rephrasing]",
-        "Llama3_8B_instruct": "outputs/run_outputs/GSM8K/Llama-3.1-8B-Instruct/2025-08-06_04-33-18---[rStar_GSM8K_Llama3_main_experiment]",
-        "Mistral_7B_instruct": "outputs/run_outputs/GSM8K/Mistral-7B-Instruct/2025-08-06_23-22-34---[rStar_GSM8K_Llama3_main_experiment]"
+        "Phi3_mini_no_rephrasing": "outputs/organized/GSM8KHARD/Phi-3-mini-4k-instruct/2025-09-21_18-04-24---[rStar_GSM8KHARD]",
+        "Zephyr_7B_beta": "outputs/organized/GSM8KHARD/zephyr-7b-beta",
+        "Mistral_7B_instruct": "outputs/organized/GSM8KHARD/Mistral-7B-Instruct-v0.2/2025-09-20_06-01-52---[rStar_GSM8KHARD]"
     }
     
-    question_range = (0, 100)
+    question_range = (0, 1318)
     
     # Extract answers from each generator
     all_results = {}
@@ -253,12 +253,17 @@ def main():
             "question_range": question_range,
             "total_questions": len(all_results[list(all_results.keys())[0]]) if all_results else 0,
             "extraction_method": "discriminator_logic",
-            "timestamp": "2025-01-09"
+            "timestamp": "2025-10-26"
         },
         "results": all_results
     }
     
     # Save results
+
+    model_names = "_".join([name.replace("-", "_") for name in llm_generators.keys()])
+    output_filename = f"llm_answers_discriminator_GSM8KHARD_{question_range[0]}_{question_range[1]-1}_{model_names}_test.json"
+
+
     output_filename = f"llm_answers_discriminator_{question_range[0]}_{question_range[1]-1}_temp.json"
     with open(output_filename, 'w') as f:
         json.dump(output_data, f, indent=2)

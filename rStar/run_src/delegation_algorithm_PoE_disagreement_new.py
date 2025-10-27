@@ -84,7 +84,70 @@ class DelegationAlgorithm:
         self.mask_left_boundary = 0.2
         self.mask_right_boundary = 0.8
         self.rc_n_completions = 2
-        
+
+    def calculate_r_star_accuracy(self, results: Dict) -> Dict:
+            """
+            R* method: Select the answer with the highest discriminator score.
+            
+            Args:
+                results: Delegation results dictionary (same format as majority vote comparison)
+
+            Returns:
+                Dictionary with R* selection metrics
+            """
+            questions = [k for k in results.keys() if not str(k).startswith('_')]
+
+            r_star_correct = 0
+            total_questions = 0
+
+            for question_idx in questions:
+                question_result = results[question_idx]
+                golden_answer = question_result.get("golden_answer", "Unknown")
+
+                if golden_answer == "Unknown":
+                    continue
+
+                final_results = question_result.get("final_results", {})
+                if not final_results:
+                    continue
+
+                # Step 1: compute discriminator scores for each generator
+                scores = {}
+                all_answers_paths = [
+                    (res["answer"], res.get("solution_path", ""), gen_name)
+                    for gen_name, res in final_results.items()
+                ]
+
+                for gen_name, res in final_results.items():
+                    score = self.discriminator_score_answer_path(
+                        res["answer"],
+                        res.get("solution_path", ""),
+                        all_answers_paths=all_answers_paths
+                    )
+                    scores[gen_name] = score
+
+                if not scores:
+                    continue
+
+                # Step 2: pick generator(s) with max score (tie → random)
+                max_score = max(scores.values())
+                best_generators = [g for g, s in scores.items() if s == max_score]
+                chosen_generator = random.choice(best_generators)
+                chosen_answer = final_results[chosen_generator]["answer"]
+
+                # Step 3: evaluate correctness
+                if self.evaluator and hasattr(self.evaluator, "check_answers_equiv"):
+                    if self.evaluator.check_answers_equiv(golden_answer, chosen_answer):
+                        r_star_correct += 1
+
+                total_questions += 1
+
+            return {
+                "total_questions": total_questions,
+                "r_star_correct": r_star_correct,
+                "r_star_accuracy": r_star_correct / total_questions if total_questions else 0,
+            }
+
     def load_generator_data(self, data_file: str) -> Dict:
         """Load the generator data from the JSON file."""
         with open(data_file, 'r') as f:
@@ -195,7 +258,7 @@ class DelegationAlgorithm:
                 class SimpleArgs:
                     def __init__(self):
                         self.rc_criteria = "reward"
-                        self.rc_mode = "loose"
+                        self.rc_mode = "mid"
                         self.num_masked_solution_traces = 4  # Default value
                         self.mask_left_boundary = 0.2
                         self.mask_right_boundary = 0.8
@@ -204,12 +267,14 @@ class DelegationAlgorithm:
                         self.max_num_seqs = 32
                         self.discriminate_results_dir = "./temp_discriminator_results"
                         self.api = "vllm"  # Switch to vLLM API for better performance
-                        self.model_ckpt = "Qwen/Qwen3-8B"  # Use Qwen model for discriminator
-                        self.hf_token ="your_hf_token"  # Add HF token (None for public models)
+                        self.model_ckpt = "qwen/Qwen2-7B-Instruct"
+                        #"qwen/Qwen2-7B-Instruct"# Use Qwen model for discrimina
+                        # "meta-llama/Llama-2-7b-hf" tor
+                        self.hf_token = os.getenv("HUGGINGFACE_HUB_TOKEN", None)
                         self.seed = 42  # Add seed for reproducibility
                         # Add memory optimization parameters
-                        self.max_model_len = 2048  # Reduced from 4096 to fix KV cache memory
-                        self.gpu_memory_utilization = 0.9  # Use 90% of GPU memory
+                        self.max_model_len = 1536  # Balance between 1024 and 2048
+                        self.gpu_memory_utilization = 0.75  # Balance memory usage
                         
                         # Set dataset and prompts paths
                         self.dataset_name = "GSM8K"
@@ -1366,7 +1431,7 @@ def main():
     
     # Load generator data
     try:
-        data = delegation.load_generator_data('./llm_answers_discriminator_GSM8K_0_298_qwen.json')
+        data = delegation.load_generator_data('./llm_answers_discriminator_0_1317_GSM8Khard_phi_zephyr_mistral.json')
         print(f"✅ Loaded data for {len(data['results'])} generators")
       #  print(f"Generators: {', '.join(data['results'].keys())}")
         
@@ -1406,28 +1471,8 @@ def main():
                 print(f"  {i}. {rec}")
         
         # Save results
-        output_filename = f"delegation_results_all_questions.json"
+        output_filename = f"delegation_results_all_questions_0_1317_GSM8Khard_phi_zephyr_mistral_mid_temp.json"
         delegation.save_delegation_results(results, output_filename)
-        
-        # Show detailed results for each question
-        # print(f"\n📋 DETAILED RESULTS:")
-        # for question_idx in sorted([k for k in results.keys() if not str(k).startswith('_')]):
-        #     question_result = results[question_idx]
-        #     print(f"\nQuestion {question_idx}:")
-            
-        #     if 'delegation_metrics' in question_result:
-        #         metrics = question_result['delegation_metrics']
-        #         print(f"  Golden Answer: {question_result.get('golden_answer', 'Unknown')}")
-        #         print(f"  Correct Answers: {metrics['correct_answers']}/{metrics['total_generators']}")
-        #         print(f"  Average Confidence Change: {metrics['average_confidence_change']:.4f}")
-            
-        #     for gen_name, gen_result in question_result['final_results'].items():
-        #         confidence_change = gen_result['confidence_change']
-        #         change_symbol = "↗️" if confidence_change > 0 else "↘️" if confidence_change < 0 else "➡️"
-        #         initial_conf = gen_result.get('initial_confidence', 0.0)
-        #         final_conf = gen_result.get('final_confidence', 0.0)
-        #         print(f"  {gen_name}: {change_symbol} {final_conf:.3f} "
-        #               f"(initial: {initial_conf:.3f}, change: {confidence_change:+.3f})")
         
         # Calculate and show discriminator accuracy summary
         print(f"\n🎯 DISCRIMINATOR ACCURACY SUMMARY:")
@@ -1602,6 +1647,10 @@ def main():
                 print(f"     Confidence: +{perf['confidence_improvements']} / -{perf['confidence_declines']}")
                 print(f"     ---")
         
+
+        r_star_accuracy = delegation.calculate_r_star_accuracy(results)
+        print(f"🎯 R* Accuracy: {r_star_accuracy['r_star_accuracy']*100:.1f}%")
+
         # Add multi-model comparison section
         print(f"\n🏆 MULTI-MODEL COMPARISON:")
         print("=" * 60)
