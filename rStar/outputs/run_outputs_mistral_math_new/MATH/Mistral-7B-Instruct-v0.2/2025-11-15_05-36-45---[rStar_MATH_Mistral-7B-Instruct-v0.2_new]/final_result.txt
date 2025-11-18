@@ -1,0 +1,3 @@
+Total calls: 36541, Avg calls: 73.08
+Total tokens: 36723714, Avg tokens: 73447.43
+Total time: 303998.97s, Avg time: 608.00s
